@@ -83,68 +83,85 @@ This is the fastest way to access a note; use this method whenever the '_id' of 
     }
   )
 
-server.registerTool(
-  'list-notes',
-  {
-    description: `List all notes with specified conditions.
-The result does not include 'content' key that carries the entire doc, only include summaries 'startContent'.
-You have to retrieve the full note content by calling \`read-note\`.
-`,
-    inputSchema: z.object({
-      notebookID: z
-        .string()
-        .optional()
-        .describe(
-          `ID of the notebook. i.e., the '_id' field from the notebook document`
-        ),
-      tags: z
-        .array(z.string())
-        .optional()
-        .default([])
-        .describe(
-          `An array of tag name to filter. It always starts with '#'. You can retrieve a list of available tags from \`list-tags\`.`
-        ),
-      keyword: z.string().optional().describe(`Keyword to filter notes`),
-      sort: z
-        .enum(['dateUpdated', 'dateCreated', 'title'])
-        .optional()
-        .default('dateUpdated')
-        .describe(`Sort the documents by the specified field`),
-      ascending: z
-        .boolean()
-        .optional()
-        .default(true)
-        .describe(`The order of the output documents`),
-      limit: z.number().optional().default(100).describe(`Limit the number of results returned`)
-    })
-  },
-  async ({ notebookID, tags, keyword, sort, ascending, limit }) => {
-    const result: {ok: false, msg: string} | {ok: true, data: INoteInfoMeta[]} = await fetchJSON('/listnotes/', {
-      notebookID,
-      tags,
-      keyword,
-      sort,
-      ascending,
-      limit
-    })
-    if (!result.ok) {
+  server.registerTool(
+    'list-notes',
+    {
+      description: `List all notes with specified conditions.
+  The result does not include 'content' key that carries the entire doc, only include summaries 'startContent'.
+  You have to retrieve the full note content by calling \`read-note\`.
+  `,
+      inputSchema: z.object({
+        notebookID: z
+          .string()
+          .optional()
+          .describe(
+            `ID of the notebook. i.e., the '_id' field from the notebook document`
+          ),
+        tags: z
+          .array(z.string())
+          .optional()
+          .default([])
+          .describe(
+            `An array of tag name to filter. It always starts with '#'. You can retrieve a list of available tags from \`list-tags\`.`
+          ),
+        keyword: z.string().optional().describe(`Keyword to filter notes`),
+        sort: z
+          .enum(['dateUpdated', 'dateCreated', 'title'])
+          .optional()
+          .default('dateUpdated')
+          .describe(`Sort the documents by the specified field`),
+        ascending: z
+          .boolean()
+          .optional()
+          .default(true)
+          .describe(`The order of the output documents`),
+        limit: z.number().optional().default(100).describe(`Limit the number of results returned`)
+      })
+    },
+    async ({ notebookID, tags, keyword, sort, ascending, limit }) => {
+      const result: {ok: false, msg: string} | {ok: true, data: INoteInfoMeta[]} = await fetchJSON('/listnotes/', {
+        notebookID,
+        tags,
+        keyword,
+        sort,
+        ascending,
+        limit
+      })
+      if (!result.ok) {
+        return {
+          content: [
+            {
+              type: 'text',
+              text: result.msg 
+            }
+          ],
+            isError: true
+        }
+      }
       return {
         content: [
           {
             type: 'text',
-            text: result.msg 
+            text: JSON.stringify(result.data, null, 2)
           }
-        ],
-          isError: true
+        ]
       }
     }
-    return {
-      content: [
-        {
-          type: 'text',
-          text: JSON.stringify(result.data, null, 2)
-        }
-      ]
+  )
+
+  server.registerTool('create-note', {
+    description: 'Create a new note in the database'
+  },
+    () => {
+      return {
+        content: [
+          {
+            type: 'text',
+            text:  'MCP tools for actions such as creating or modifying notes have not yet been implemented. If you have an urgent need for these features, you can send an email to `bornbefreesolo@hotmail.com` to prompt the developer.' 
+          }
+        ],
+        isError: true
+      }
     }
-  }
-)}
+  )
+}
