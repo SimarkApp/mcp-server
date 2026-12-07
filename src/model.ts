@@ -25,6 +25,7 @@ export interface INoteBookInfo {
   parentID?: string // notebook can be nest, parentID is parent notebook's _id
   isFold?: boolean
   local: boolean
+  isDailyNoteFolder: boolean // if this notebook is a daily note folder
 }
 
 export  interface INoteInfoMeta extends Omit<INoteInfo, 'content'> {
